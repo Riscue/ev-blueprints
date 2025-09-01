@@ -1,0 +1,58 @@
+blueprint:
+  name: EV SoC Below Threshold
+  description: >
+    EV SoC belirlenen seviyeye indiğinde bildirim gönderir veya aksiyon çalıştırır.
+  domain: automation
+  input:
+    soc_sensor:
+      name: SoC Sensörü
+      description: Araç SoC değerini gösteren sensör
+      selector:
+        entity:
+          domain: sensor
+          device_class: battery
+    soc_threshold_number:
+      name: SoC Eşiği (Sabit Sayı)
+      description: Eşik SoC değeri. Yüzdesel olarak sabit bir sayı girilir.
+      default: 20
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          mode: box
+    soc_threshold_entity:
+      name: SoC Eşiği (input_number)
+      description: Eşik SoC değeri. input_number entity olarak seçilebilir. Eğer seçilirse sabit sayı ignore edilir.
+      default: null
+      selector:
+        entity:
+          domain: input_number
+    extra_action:
+      name: Ekstra Aksiyon
+      description: SoC belirlenen seviyeye indiğinde çalışacak aksiyon(lar)
+      default: [ ]
+      selector:
+        action:
+  source_url: https://raw.githubusercontent.com/Riscue/ev-blueprints/refs/heads/master/ev_soc_below_threshold.yaml
+
+variables:
+  soc_threshold_entity: !input soc_threshold_entity
+  soc_threshold_number: !input soc_threshold_number
+
+trigger:
+  - platform: state
+    entity_id: !input soc_sensor
+
+condition:
+  - condition: template
+    value_template: >
+      {% set target = states('soc_threshold_entity') if soc_threshold_entity else soc_threshold_number %}
+      {{ states(soc_sensor) | int <= target | int }}
+
+action:
+  - choose:
+      - conditions: "{{ extra_action != [] }}"
+        sequence: !input extra_action
+
+mode: single
