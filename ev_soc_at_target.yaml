@@ -47,7 +47,7 @@ trigger:
 condition:
   - condition: template
     value_template: >
-      {% set target = (states('soc_target_entity') | int) if soc_target_entity else (soc_target_number | int) %}
+      {% set target = (states(soc_target_entity) | int) if soc_target_entity else (soc_target_number | int) %}
       {% set before = trigger.from_state.state | int %}
       {% set now = trigger.to_state.state | int %}      
       {{ before < now and now >= target }}

@@ -47,7 +47,7 @@ trigger:
 condition:
   - condition: template
     value_template: >
-      {% set threshold = (states('soc_threshold_entity') | int) if soc_threshold_entity else (soc_threshold_number | int) %}
+      {% set threshold = (states(soc_threshold_entity) | int) if soc_threshold_entity else (soc_threshold_number | int) %}
       {% set before = trigger.from_state.state | int %}
       {% set now = trigger.to_state.state | int %}      
       {{ before > now and now <= threshold }}
